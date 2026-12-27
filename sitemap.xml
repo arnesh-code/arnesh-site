@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- sitemap.xml — submit in Google Search Console after deploy.
+     Canonical address: https://arnesh-site.vercel.app
+     If Vercel gives a different name, update every address below. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://arnesh-site.vercel.app/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://arnesh-site.vercel.app/assets/og-image.jpg</image:loc>
+      <image:title>Arnesh Karunagaran — aspiring QA engineer from Hatton, Sri Lanka</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://arnesh-site.vercel.app/assets/portrait-wide.jpg</image:loc>
+      <image:title>Side profile portrait of Arnesh Karunagaran</image:title>
+    </image:image>
+  </url>
+</urlset>

@@ -1,0 +1,7 @@
+# robots.txt — tells Google what it may crawl.
+# Canonical address: https://arnesh-site.vercel.app
+# If Vercel gives a different name, update the Sitemap line below.
+User-agent: *
+Allow: /
+
+Sitemap: https://arnesh-site.vercel.app/sitemap.xml
