@@ -51,16 +51,18 @@
       entries.forEach(function(en){
         if (en.isIntersecting) { show(en.target); io.unobserve(en.target); }
       });
-    }, { threshold: 0.06, rootMargin: "0px 0px 12% 0px" });
+    }, { threshold: 0, rootMargin: "0px 0px 25% 0px" });
     els.forEach(function(e){ io.observe(e); });
-    /* jump-scroll safety: anything already reached shows, observer or not.
-       Desktop only: on phones this loop forced layout on every scroll
-       frame, and IntersectionObserver already covers reveal there. */
-    var smallScreen = window.matchMedia("(max-width: 768px)").matches;
+    /* Jump-scroll safety: anything already reached shows, observer or
+       not. On phones the CSS already renders every reveal visible, so
+       this is only a belt-and-braces class sync; it runs on timers and
+       navigation events, never in a per-scroll-frame layout loop, so
+       hero scrolling stays smooth. Desktop keeps the scroll check. */
+    var smallScreen = window.matchMedia("(max-width: 860px)").matches;
     var revealTick = false;
     function revealCheck(){
       revealTick = false;
-      var limit = window.innerHeight * 0.94;
+      var limit = window.innerHeight * 1.05;
       els.forEach(function(e){
         if (!e.classList.contains("in") && e.getBoundingClientRect().top < limit) {
           show(e); io.unobserve(e);
@@ -71,8 +73,12 @@
       window.addEventListener("scroll", function(){
         if (!revealTick) { revealTick = true; requestAnimationFrame(revealCheck); }
       }, { passive: true });
-      setTimeout(revealCheck, 600);
     }
+    setTimeout(revealCheck, 400);
+    setTimeout(revealCheck, 1600);
+    window.addEventListener("load", revealCheck);
+    window.addEventListener("pageshow", revealCheck);
+    window.addEventListener("hashchange", function(){ setTimeout(revealCheck, 350); });
   })();
 
   // Hero parallax + scroll progress (passive + rAF-throttled; parallax
@@ -468,30 +474,51 @@
     var lbImg = document.getElementById("lbImg");
     var lbCaption = document.getElementById("lbCaption");
     var lbCount = document.getElementById("lbCount");
-    var lbIndex = 0, lbLastFocus = null;
+    var lbIndex = 0, lbLastFocus = null, lbToken = 0;
     function lbShow(i){
       lbIndex = (i + lbItems.length) % lbItems.length;
       var btn = lbItems[lbIndex];
-      var inner = btn.querySelector("img");
-      lbImg.src = btn.getAttribute("data-full");
+      /* some tap targets are empty buttons over a sibling photo
+         (hero, About frame): use that photo, never the previous one */
+      var inner = btn.querySelector("img") ||
+        (btn.parentElement ? btn.parentElement.querySelector("img") : null);
+      var full = btn.getAttribute("data-full");
       lbImg.alt = inner ? inner.alt : "";
       lbCaption.innerHTML = btn.getAttribute("data-caption") || "";
       lbCount.textContent = (lbIndex + 1) + " / " + lbItems.length;
+      /* Show the tapped photo itself straight away (it is already on
+         the page, so it is cached), then swap in the full-size file
+         once it has actually loaded. The dialog never sits black
+         waiting on a lazy/hidden image load, and if the full file
+         ever fails, the visible photo stays. */
+      var token = ++lbToken;
+      if (inner && inner.currentSrc) lbImg.src = inner.currentSrc;
+      else if (inner) lbImg.src = inner.src;
+      else if (full) lbImg.src = full;
+      if (full) {
+        var pre = new Image();
+        pre.decoding = "async";
+        pre.onload = function(){ if (token === lbToken) lbImg.src = full; };
+        pre.onerror = function(){ /* keep the photo already shown */ };
+        pre.src = full;
+      }
     }
     function lbOpen(i, opener){
       lbLastFocus = opener || null;
-      lbShow(i);
+      /* open first, then load: an image set while the dialog is still
+         hidden can be deferred as "lazy" by phone browsers */
       lb.hidden = false;
       lb.classList.add("open");
       document.body.classList.add("lb-open");
+      lbShow(i);
       document.getElementById("lbClose").focus();
       buzz(8);
     }
     function lbClose(){
+      lbToken++; /* cancel any full-size swap still loading */
       lb.classList.remove("open");
       lb.hidden = true;
       document.body.classList.remove("lb-open");
-      lbImg.src = "assets/hatton-lake.jpg";
       if (lbLastFocus) lbLastFocus.focus();
     }
     lbItems.forEach(function(btn, i){
