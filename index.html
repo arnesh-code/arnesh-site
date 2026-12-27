@@ -103,7 +103,9 @@
   ]
 }
 </script>
-<link rel="preload" as="image" href="assets/portrait-wide.jpg" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" fetchpriority="high"
+  imagesrcset="assets/portrait-wide-960.webp 960w, assets/portrait-wide-1200.webp 1200w, assets/portrait-wide.webp 1536w"
+  imagesizes="(max-width: 768px) 160vw, 100vw">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -134,8 +136,13 @@
     <div class="hero-grid-lines" aria-hidden="true"></div>
     <!-- first photo, full screen: portrait series 02, side profile -->
     <figure class="hero-portrait">
-      <img src="assets/portrait-wide.jpg" decoding="async" width="1536" height="1024" loading="eager" fetchpriority="high"
-        alt="Side profile of Arnesh Karunagaran wearing a black bucket hat, lit warmly against a black background">
+      <picture>
+        <source type="image/webp"
+          srcset="assets/portrait-wide-960.webp 960w, assets/portrait-wide-1200.webp 1200w, assets/portrait-wide.webp 1536w"
+          sizes="(max-width: 768px) 160vw, 100vw">
+        <img src="assets/portrait-wide.jpg" decoding="async" width="1536" height="1024" loading="eager" fetchpriority="high"
+          alt="Side profile of Arnesh Karunagaran wearing a black bucket hat, lit warmly against a black background">
+      </picture>
       <span class="portrait-tag"><b>02</b> / Side profile — tap to enlarge</span>
       <button type="button" data-lightbox data-full="assets/portrait-wide.jpg"
         data-caption="<b>Side profile</b> — the portrait series, 02"
