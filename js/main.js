@@ -53,7 +53,10 @@
       });
     }, { threshold: 0.06, rootMargin: "0px 0px 12% 0px" });
     els.forEach(function(e){ io.observe(e); });
-    /* jump-scroll safety: anything already reached shows, observer or not */
+    /* jump-scroll safety: anything already reached shows, observer or not.
+       Desktop only: on phones this loop forced layout on every scroll
+       frame, and IntersectionObserver already covers reveal there. */
+    var smallScreen = window.matchMedia("(max-width: 768px)").matches;
     var revealTick = false;
     function revealCheck(){
       revealTick = false;
@@ -64,32 +67,52 @@
         }
       });
     }
-    window.addEventListener("scroll", function(){
-      if (!revealTick) { revealTick = true; requestAnimationFrame(revealCheck); }
-    }, { passive: true });
-    setTimeout(revealCheck, 600);
+    if (!smallScreen) {
+      window.addEventListener("scroll", function(){
+        if (!revealTick) { revealTick = true; requestAnimationFrame(revealCheck); }
+      }, { passive: true });
+      setTimeout(revealCheck, 600);
+    }
   })();
 
-  // Hero parallax + scroll progress (rAF-throttled, off for reduced motion)
+  // Hero parallax + scroll progress (passive + rAF-throttled; parallax
+  // off for reduced motion and on phones, where moving the giant name
+  // every scroll frame was the hero scroll lag. Measurements are
+  // cached so a scroll frame reads no layout at all.)
   (function(){
     var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var smallScreen = window.matchMedia("(max-width: 768px)").matches;
     var hero = document.querySelector(".hero");
     var bar = document.getElementById("progress");
-    var ticking = false;
+    var ticking = false, heroH = 0, maxScroll = 0;
+    function measure(){
+      heroH = hero ? hero.offsetHeight : 0;
+      maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    }
     function update(){
       ticking = false;
       var y = window.scrollY || 0;
-      var max = document.documentElement.scrollHeight - window.innerHeight;
-      if (bar) bar.style.transform = "scaleX(" + (max > 0 ? Math.min(y / max, 1) : 0) + ")";
-      if (!reduced && hero && y < hero.offsetHeight) {
+      if (bar) bar.style.transform = "scaleX(" + (maxScroll > 0 ? Math.min(y / maxScroll, 1) : 0) + ")";
+      if (!reduced && !smallScreen && hero && y < heroH) {
         hero.style.setProperty("--py", Math.min(y * 0.14, 130) + "px");
       }
     }
     window.addEventListener("scroll", function(){
       if (!ticking) { ticking = true; requestAnimationFrame(update); }
     }, { passive: true });
-    window.addEventListener("resize", update);
+    window.addEventListener("resize", function(){ measure(); update(); }, { passive: true });
+    window.addEventListener("load", function(){ measure(); update(); });
+    measure();
     update();
+    /* pause the scroll cue + marquee tickers while off screen */
+    if ("IntersectionObserver" in window) {
+      var pauseIO = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          en.target.classList.toggle("anim-paused", !en.isIntersecting);
+        });
+      }, { threshold: 0 });
+      document.querySelectorAll(".hero, .marquee").forEach(function(el){ pauseIO.observe(el); });
+    }
   })();
 
   /* ================= interactive layer ================= */
@@ -370,9 +393,12 @@
       });
     }
 
-    /* ---- cursor / touch glow trail ---- */
+    /* ---- cursor glow trail (fine pointer + larger screens only;
+       on phones the full-screen blended canvas repainted while
+       scrolling, so it is not created there at all) ---- */
     var canvas = document.getElementById("glowTrail");
-    if (canvas && !reduced && canvas.getContext) {
+    var smallScreen = window.matchMedia("(max-width: 768px)").matches;
+    if (canvas && !reduced && finePointer && !smallScreen && canvas.getContext) {
       var ctx = canvas.getContext("2d");
       var particles = [], rafOn = false, lastX = -99, lastY = -99;
       function sizeCanvas(){
@@ -414,9 +440,10 @@
     }
 
 
-    /* ---- image parallax (gentle, rAF-throttled) ---- */
+    /* ---- image parallax (gentle, rAF-throttled; desktop only —
+       on phones the images sit still at their centre crop) ---- */
     var parImgs = Array.prototype.slice.call(document.querySelectorAll("[data-parallax]"));
-    if (!reduced && parImgs.length) {
+    if (!reduced && !smallScreen && parImgs.length) {
       var parTick = false;
       function parUpdate(){
         parTick = false;
