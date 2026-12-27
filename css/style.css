@@ -1475,3 +1475,137 @@
       100%{transform:translate(0,0) rotateX(360deg) rotateY(0deg) rotateZ(0deg) scale(1)}
     }
   }
+
+/* ================= laptop hero right-column fix (1024–1440px) =================
+   Bug from Arnesh's laptop photo: the name panel, quote panel and
+   details list were each pinned absolute (fixed top / bottom) over
+   the portrait. On a shorter laptop screen the taller quote panel
+   grew down over the list, hiding MANUAL TESTING / SIMPLE WEB
+   PAGES behind it, the green panel borders collided, and the
+   SIDE PROFILE tap label sat on the name panel's top edge.
+   In this range the hero is a two-column grid in normal flow:
+   giant name + headline on the left, name / quote / list stacked
+   on the right with real gaps, then the phase strip full width
+   below both columns and the index / tap hint row under that.
+   Nothing in the right column is absolute, so panels can never
+   overlap each other or the phase strip at any laptop height —
+   the hero simply grows taller than one screen if it must.
+   The wrappers use display:contents so their children become
+   grid items without changing the DOM (mobile and >1440px
+   layouts are untouched). */
+@media(min-width:1024px) and (max-width:1440px){
+  .hero{display:grid;align-content:start;justify-content:stretch;
+    grid-template-columns:minmax(0,1fr) minmax(320px,380px);
+    grid-template-areas:
+      "giant role"
+      "giant quote"
+      "headline list"
+      "phases phases"
+      "idx tap";
+    column-gap:clamp(28px,3vw,44px);row-gap:16px;
+    padding:clamp(88px,11vh,108px) var(--pad) 24px}
+  .hero-top,.hero-side,.hero-bottom{display:contents}
+  /* left column */
+  .giant{grid-area:giant;align-self:start;position:relative;z-index:2;
+    transform:none;will-change:auto}
+  .giant .row{font-size:clamp(118px,min(12.5vw,19vh),188px)}
+  .giant .row.shift{margin-left:clamp(24px,3vw,48px)}
+  .hero-side h1{grid-area:headline;align-self:start;position:relative;z-index:2;
+    font-size:clamp(38px,min(3.4vw,5.2vh),52px);max-width:16ch}
+  /* right column: stacked in flow, clear gaps, no pinning */
+  .hero .role,.hero-quote,.hero .hero-list{
+    position:relative;top:auto;right:auto;bottom:auto;z-index:3;
+    width:auto;margin:0;padding:20px 22px;align-self:start;
+    overflow:visible;animation:none}
+  .hero .role{grid-area:role}
+  .hero .role strong{font-size:clamp(26px,2vw,32px);line-height:1.08}
+  .hero .role span{font-size:16px;line-height:1.6;margin-top:9px}
+  .hero-quote{grid-area:quote;display:block}
+  .hero-quote p{font-size:clamp(23px,1.8vw,28px);line-height:1.24}
+  .hero-quote span{font-size:17px;line-height:1.5;margin-top:13px}
+  .hero .hero-list{grid-area:list;
+    font-size:clamp(22px,1.8vw,27px);line-height:1.34}
+  .hero-list span{animation:none;opacity:1;transform:none}
+  /* phase strip: full width, below the whole right stack */
+  .hero-cols{grid-area:phases;position:relative;z-index:2;
+    margin-top:10px}
+  .hcol{min-height:132px;padding:18px 20px 20px}
+  .hcol:first-child{padding-left:0}
+  .hcol .lab{font-size:18px}
+  .hcol .hdesc{font-size:16.5px;line-height:1.55}
+  /* bottom row: index left, tap hint right */
+  .idx{grid-area:idx;align-self:end;position:relative;z-index:2;animation:none}
+  .hero-bottom>div:last-child{grid-area:tap;align-self:end;justify-self:end;
+    position:relative;z-index:2}
+  /* tap label: centred in the bottom row, clear of every panel */
+  .portrait-tag{top:auto;right:auto;bottom:30px;left:50%;
+    transform:translateX(-50%);white-space:nowrap;
+    font-size:12.5px;padding:9px 12px}
+}
+
+/* ================= mobile photos: visible by default (<=860px) =================
+   Bug report: on Arnesh's phone every photo showed black and taps
+   opened a black lightbox. The photo blocks were hidden until a
+   scroll-reveal fired (.media-block/.art clip-path inset(0 0 100% 0),
+   staggered children at opacity 0, section titles clipped), and the
+   jump-scroll safety net had been switched off on phones in the hero
+   performance pass — so anything the IntersectionObserver missed
+   (fast flick, anchor jump, restored scroll) stayed black, and lazy
+   images inside clipped frames could stay unfetched.
+   On phones nothing is hidden waiting for JavaScript any more:
+   every reveal state renders fully visible, with no clip, mask,
+   blend mode or parallax transform on any photo. Desktop keeps the
+   editorial reveal motion. Hero scroll performance is kept (no
+   parallax, no blend header, no glow canvas, no backdrop blur) —
+   only the hiding is gone. */
+@media(max-width:860px){
+  /* every scroll-reveal state: shown, unclipped, unmoved */
+  .js .reveal,
+  .js .media-block.reveal,
+  .js .art.reveal,
+  .js .sec-head.reveal,
+  .js .skill-rows.reveal,.js .svc-grid.reveal,
+  .js .xp.reveal,.js .lang-words.reveal,
+  .js .filters.reveal{
+    opacity:1 !important;transform:none !important;
+    clip-path:none !important;transition:none !important}
+  .js .sec-head .sec-title,
+  .js .sec-head .sec-num,
+  .js .sec-head .sec-kicker,
+  .js .skill-rows>.skill,.js .svc-grid>.svc,.js .xp>.xp-row,
+  .js .lang-words>div,.js .lang-words>button,
+  .js .facts>.fact,
+  .js .art .bigword,
+  .js .filters button{
+    opacity:1 !important;transform:none !important;
+    clip-path:none !important;transition:none !important}
+  .sec-head::after{transform:scaleX(1);transition:none}
+
+  /* photos themselves: plain, fully opaque, no mask/blend/filter,
+     no parallax scale waiting on a scroll handler */
+  .hero-portrait,.hero-portrait img,
+  .media-block,.media-block img,
+  .about-media .art,.about-media .art img,
+  .about-small,.about-small img,
+  .portrait-banner,.portrait-banner img,
+  .contact-media,.contact-media img,
+  .svc figure,.svc figure img,
+  .lightbox img{
+    opacity:1 !important;clip-path:none !important;
+    -webkit-mask-image:none !important;mask-image:none !important;
+    mix-blend-mode:normal !important;filter:none !important}
+  .media-block img,.about-media .art img,
+  .gal-item.bw-full img,.gal-item.annual-wide img,
+  .gal-item.profile-full img{
+    transform:none !important;will-change:auto}
+  .hero-portrait{animation:none}
+  .hero-portrait img{animation:none;transform:none}
+
+  /* lightbox: the tapped photo fills the dialog clearly, with a
+     real box even while it is still loading */
+  .lightbox{background:rgba(3,5,2,.97)}
+  .lightbox figure{width:100%;align-items:center}
+  .lightbox img{width:auto;height:auto;max-width:100%;max-height:68svh;
+    min-width:min(72vw,320px);min-height:180px;object-fit:contain;
+    background:#101408}
+}
