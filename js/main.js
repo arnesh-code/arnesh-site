@@ -81,6 +81,85 @@
     window.addEventListener("hashchange", function(){ setTimeout(revealCheck, 350); });
   })();
 
+  // Mobile photo reveal: fade / slide / scale photos in as they
+  // scroll into view. Safe by construction - photos are visible by
+  // default, and this script is the only thing that ever adds the
+  // .img-wait (pre-reveal) state, only to blocks still below the
+  // screen, only on phones, and only when IntersectionObserver is
+  // available and motion is welcome. If anything here fails, the
+  // catch shows every waiting photo. Transform/opacity only, so a
+  // photo can never be clipped or masked black, and the lightbox
+  // tap target inside each block keeps working throughout. The
+  // portrait banner right after the hero is excluded: like the hero
+  // photo itself, it is simply always visible.
+  (function(){
+    try {
+      if (!window.matchMedia("(max-width: 860px)").matches) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (!("IntersectionObserver" in window)) return;
+      var photos = Array.prototype.slice.call(
+        document.querySelectorAll(".media-block:not(.portrait-banner), .about-media .art, .svc figure"));
+      var waiting = [];
+      function showPhoto(el){
+        el.classList.add("img-in");
+        var i = waiting.indexOf(el);
+        if (i > -1) waiting.splice(i, 1);
+        setTimeout(function(){ el.style.transitionDelay = ""; }, 1600);
+      }
+      var pio = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if (en.isIntersecting) { showPhoto(en.target); pio.unobserve(en.target); }
+        });
+      }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
+      photos.forEach(function(el, idx){
+        var r = el.getBoundingClientRect();
+        if (r.bottom < 0 || r.top < window.innerHeight * 0.94) {
+          /* already on (or above) the screen: shown, never hidden */
+          el.classList.add("img-wait", "img-in");
+          return;
+        }
+        el.classList.add("img-wait");
+        el.style.transitionDelay = ((idx % 2) * 90) + "ms";
+        waiting.push(el);
+        pio.observe(el);
+      });
+      /* Jump-scroll safety: an anchor jump, restored scroll or a
+         very fast flick can pass a photo without the observer
+         reporting it as intersecting. Anything already reached is
+         shown. Runs on timers/navigation events and on scroll only
+         after 80px of movement, checking just the photos still
+         waiting, so hero scrolling stays smooth. */
+      var lastY = window.scrollY || 0, tick = false;
+      function photoCheck(){
+        tick = false;
+        lastY = window.scrollY || 0;
+        if (!waiting.length) return;
+        var limit = window.innerHeight * 1.02;
+        waiting.slice().forEach(function(el){
+          if (el.getBoundingClientRect().top < limit) {
+            showPhoto(el); pio.unobserve(el);
+          }
+        });
+      }
+      window.addEventListener("scroll", function(){
+        if (!waiting.length || tick) return;
+        if (Math.abs((window.scrollY || 0) - lastY) < 80) return;
+        tick = true;
+        requestAnimationFrame(photoCheck);
+      }, { passive: true });
+      window.addEventListener("resize", photoCheck, { passive: true });
+      setTimeout(photoCheck, 400);
+      setTimeout(photoCheck, 1600);
+      window.addEventListener("load", photoCheck);
+      window.addEventListener("pageshow", photoCheck);
+      window.addEventListener("hashchange", function(){ setTimeout(photoCheck, 350); });
+    } catch (e) {
+      document.querySelectorAll(".img-wait").forEach(function(el){
+        el.classList.add("img-in");
+      });
+    }
+  })();
+
   // Hero parallax + scroll progress (passive + rAF-throttled; parallax
   // off for reduced motion and on phones, where moving the giant name
   // every scroll frame was the hero scroll lag. Measurements are
