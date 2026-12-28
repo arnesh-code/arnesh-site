@@ -109,8 +109,8 @@
   href="assets/portrait-wide.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap&v=20261228" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261228" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap&v=20261228b" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261228b" />
 <script>
   document.documentElement.classList.add("js");
   /* Loading screen decision, before first paint: fresh open at the
@@ -148,26 +148,29 @@
   <div class="loader-bar"><i id="loaderBar"></i></div>
 </div>
 <script>
-  /* Counter 1 -> 100 in ~1.05s (fast start, smooth settle), a short
+  /* Counter 1 -> 100 in ~2.35s with a gentle ease-in-out, so the
+     numbers pass evenly instead of racing then crawling, a short
      hold on 100, then the loader slides up and the hero entrance
-     plays. Self-contained with timer fallbacks so a stalled frame
-     or a later script error can never leave the loader up. */
+     plays (~3.1s total). Self-contained with timer fallbacks so a
+     stalled frame or a later script error can never leave the
+     loader up. */
   (function () {
     var root = document.documentElement;
     if (!root.classList.contains("is-loading")) return;
     var num = document.getElementById("loaderNum");
     var bar = document.getElementById("loaderBar");
     var loader = document.getElementById("loader");
-    var DURATION = 1050, HOLD = 90, done = false, start = null;
+    var DURATION = 2350, HOLD = 220, done = false, start = null;
 
-    function paint(value) {
+    function paint(value, frac) {
       if (num) num.textContent = value;
-      if (bar) bar.style.transform = "scaleX(" + (value / 100) + ")";
+      if (bar) bar.style.transform =
+        "scaleX(" + (frac == null ? value / 100 : frac) + ")";
     }
     function finish() {
       if (done) return;
       done = true;
-      paint(100);
+      paint(100, 1);
       setTimeout(function () {
         root.classList.add("loader-exit");
         root.classList.remove("is-loading");
@@ -181,8 +184,10 @@
       if (done) return;
       if (start === null) start = now;
       var t = Math.min((now - start) / DURATION, 1);
-      var eased = 1 - Math.pow(1 - t, 3);
-      paint(Math.max(1, Math.min(100, Math.round(1 + 99 * eased))));
+      /* ease-in-out: slow start, even middle, smooth settle on 100 */
+      var eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      paint(Math.max(1, Math.min(100, Math.round(1 + 99 * eased))),
+        Math.max(0.01, eased));
       if (t < 1) requestAnimationFrame(tick);
       else finish();
     }
@@ -887,8 +892,8 @@
 </footer>
 
 <!-- Supabase: official JS library (classic CDN build) -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2?v=20261228"></script>
-<script src="js/config.js?v=20261228"></script>
-<script src="js/main.js?v=20261228"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2?v=20261228b"></script>
+<script src="js/config.js?v=20261228b"></script>
+<script src="js/main.js?v=20261228b"></script>
 </body>
 </html>
