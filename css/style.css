@@ -31,7 +31,7 @@
     padding:10px 2px;min-height:36px;display:inline-flex;align-items:center;
   }
   nav a:hover{color:var(--acid)}
-  @media(max-width:640px){ nav a:nth-child(2),nav a:nth-child(4){display:none} .brand{font-size:19px} nav{gap:6px} nav a{font-size:11px;letter-spacing:.03em} header{padding:12px 12px;max-width:100vw} }
+  @media(max-width:640px){ nav a:nth-child(2),nav a:nth-child(5),nav a:nth-child(6){display:none} .brand{font-size:19px} nav{gap:6px} nav a{font-size:11px;letter-spacing:.03em} header{padding:12px 12px;max-width:100vw} }
 
   /* ---------- hero ---------- */
   .hero{
@@ -371,7 +371,7 @@
   /* nav active section */
   nav a.active{color:var(--acid)}
   nav a.active::after{transform:scaleX(1);transform-origin:0 50%}
-  @media(max-width:640px){nav a:nth-child(5){display:none}}
+  /* mobile nav keeps About / Experience / Projects / Contact (rule above) */
 
   /* tappable giant name: 3D flip wave — scatter, acid flash, reassemble */
   .giant{perspective:900px}
@@ -1693,4 +1693,142 @@
     .js .about-media .art.img-wait img,
     .js .svc figure.img-wait img{
       opacity:1;transform:none;transition:none}
+  }
+  /* ================= loading screen (site open only) =================
+     Shown only when the head script adds .is-loading (JS on, motion
+     allowed, fresh visit to the top of the site). No JS, reduced
+     motion, a #section link or back/forward navigation all skip it
+     and the site is simply there. The counter script sits right
+     after the loader markup and force-finishes on a timer, and a
+     CSS failsafe fades the loader out at 3s even if that script
+     somehow never runs — it can never trap the visitor. */
+  #loader{display:none}
+  html.is-loading{overflow:hidden}
+  html.is-loading #loader,html.loader-exit #loader{
+    display:flex;flex-direction:column;justify-content:space-between;
+    position:fixed;inset:0;z-index:200;background:#060606;color:var(--ink);
+    padding:clamp(20px,4vh,40px) var(--pad) clamp(26px,5vh,48px);
+    touch-action:none;overscroll-behavior:contain;
+    transition:transform .55s cubic-bezier(.76,0,.24,1)}
+  html.is-loading #loader{animation:loaderFailsafe .5s ease 3s forwards}
+  html.loader-exit #loader{transform:translateY(-101%)}
+  @keyframes loaderFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
+  .loader-top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--muted)}
+  .loader-top b{color:var(--acid);font-weight:600}
+  .loader-name{font-weight:900;text-transform:uppercase;letter-spacing:-.05em;
+    line-height:.86;color:var(--acid)}
+  .loader-line{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em;
+    font-size:clamp(52px,12.5vw,196px);white-space:nowrap}
+  .loader-line>span{display:inline-block;transform:translateY(112%);
+    animation:loaderLineIn .75s cubic-bezier(.16,1,.3,1) forwards}
+  .loader-line:nth-child(2){font-size:clamp(40px,10.6vw,168px);
+    color:transparent;-webkit-text-stroke:2px var(--acid)}
+  .loader-line:nth-child(2)>span{animation-delay:.14s}
+  @keyframes loaderLineIn{to{transform:translateY(0)}}
+  .loader-bottom{display:flex;justify-content:space-between;align-items:flex-end;
+    gap:20px;flex-wrap:wrap}
+  .loader-status{font-family:"IBM Plex Mono",monospace;font-size:13px;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding-bottom:14px}
+  .loader-status b{color:var(--acid);font-weight:600}
+  .loader-count{font-weight:900;letter-spacing:-.05em;line-height:.8;
+    font-size:clamp(84px,15vw,210px);font-variant-numeric:tabular-nums;color:var(--ink)}
+  .loader-count small{font-size:.32em;color:var(--acid);letter-spacing:0;margin-left:.08em}
+  .loader-bar{position:absolute;left:0;right:0;bottom:0;height:6px;background:#1c1c1a}
+  .loader-bar i{display:block;height:100%;background:var(--acid);
+    transform:scaleX(.01);transform-origin:0 50%}
+  /* hero entrance waits behind the loader, then plays on reveal */
+  html.is-loading .giant .hl,html.is-loading .hero-side,html.is-loading .role,
+  html.is-loading .hcol,html.is-loading .hero-list span,html.is-loading .idx,
+  html.is-loading .scroll-cue,html.is-loading .marquee-track{
+    animation-play-state:paused !important}
+  @media(max-width:640px){
+    .loader-line{font-size:clamp(56px,17vw,96px)}
+    .loader-line:nth-child(2){font-size:clamp(36px,11.6vw,72px);
+      -webkit-text-stroke-width:1.5px}
+    .loader-count{font-size:clamp(88px,26vw,140px)}
+    .loader-status{padding-bottom:8px}
+  }
+  @media(prefers-reduced-motion:reduce){#loader{display:none !important}}
+
+
+  /* ================= projects (GitHub college work) ================= */
+  .proj-intro{margin:0 0 clamp(28px,4vw,48px);font-size:clamp(19px,2.6vw,30px);
+    font-weight:700;letter-spacing:-.02em;line-height:1.4;max-width:44ch;color:#d8d8d2}
+  .proj-intro b{color:var(--acid)}
+  .proj-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .proj{position:relative;display:flex;flex-direction:column;gap:0;min-height:238px;
+    border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    padding:clamp(22px,3vw,36px);text-decoration:none;overflow:hidden;
+    -webkit-tap-highlight-color:transparent;
+    transition:background-color .35s ease,color .35s ease,transform .35s cubic-bezier(.16,1,.3,1),border-color .35s ease}
+  .proj .n{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--muted)}
+  .proj .arrow{position:absolute;top:clamp(18px,2.6vw,30px);right:clamp(20px,3vw,34px);
+    font-size:30px;font-weight:900;line-height:1;color:var(--acid);
+    transition:transform .35s cubic-bezier(.16,1,.3,1),color .35s ease}
+  .proj h3{margin:auto 0 12px;padding-top:44px;font-size:clamp(30px,4.4vw,56px);
+    font-weight:900;letter-spacing:-.045em;line-height:.92;text-transform:uppercase}
+  .proj p{margin:0 0 20px;color:#c6c6bf;line-height:1.65;font-size:16px;max-width:42ch;
+    transition:color .35s ease}
+  .proj .repo{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.04em;
+    color:var(--acid);word-break:break-all;transition:color .35s ease}
+  .proj.featured{grid-column:span 2;background:var(--acid);color:#050505;border-color:var(--acid);min-height:280px}
+  .proj.featured .n{color:#2c3a12}
+  .proj.featured .arrow{color:#050505;font-size:42px}
+  .proj.featured h3{font-size:clamp(44px,8vw,104px)}
+  .proj.featured p{color:#1d2a0c;font-weight:600;font-size:clamp(16px,2vw,20px)}
+  .proj.featured .repo{color:#050505;font-weight:600}
+  @media(hover:hover){
+    .proj:hover{background:var(--acid);color:#050505;border-color:var(--acid);transform:translateY(-5px)}
+    .proj:hover .n{color:#2c3a12}
+    .proj:hover .arrow{color:#050505;transform:translate(5px,-5px) rotate(8deg)}
+    .proj:hover p{color:#1d2a0c}
+    .proj:hover .repo{color:#050505}
+    .proj.featured:hover{background:#fff;border-color:#fff}
+  }
+  .proj:active{transform:scale(.99)}
+  .proj-more{margin:30px 0 0;font-family:"IBM Plex Mono",monospace;font-size:13px;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .proj-more a{color:var(--acid);font-weight:600;padding:10px 2px;display:inline-block}
+  .js .proj-grid.reveal{opacity:1;transform:none;transition:none}
+  .js .proj-grid>.proj{opacity:0;transform:translateY(32px);
+    transition:opacity .8s ease,transform .85s cubic-bezier(.16,1,.3,1),
+      background-color .35s ease,color .35s ease,border-color .35s ease;
+    transition-delay:calc(var(--i,0) * 70ms),calc(var(--i,0) * 70ms),0s,0s,0s}
+  .js .proj-grid.in>.proj{opacity:1;transform:none}
+  .js .proj-grid.settled>.proj{transition-delay:0s}
+  @media(hover:hover){.js .proj-grid.in>.proj:hover{transform:translateY(-5px)}}
+  @media(max-width:760px){
+    .proj-grid{grid-template-columns:1fr}
+    .proj{min-height:0}
+    .proj.featured{grid-column:span 1;min-height:0}
+    .proj h3{padding-top:34px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .js .proj-grid>.proj{opacity:1;transform:none;transition:none}
+    .proj,.proj .arrow{transition:none}
+  }
+
+  /* ================= Framer-style motion layer =================
+     Desktop only where it costs frames: sticky stacking project
+     cards + magnetic hover. Phones keep the plain smooth grid —
+     no sticky, no glow canvas, nothing that can lag or go black.
+     Everything here is off under prefers-reduced-motion. */
+  @media(min-width:861px) and (prefers-reduced-motion:no-preference){
+    .proj-grid{display:block}
+    .proj{position:sticky;top:calc(78px + var(--i,0) * 12px);
+      min-height:min(60vh,540px);margin-bottom:24px;
+      box-shadow:0 -22px 60px rgba(0,0,0,.6)}
+    .proj:last-child{margin-bottom:0}
+    .proj:nth-child(3n+2){background:#101408}
+    .proj:nth-child(3n){background:#0a0a0a}
+    .proj h3{font-size:clamp(52px,7.5vw,112px)}
+    .proj p{font-size:clamp(17px,1.8vw,21px)}
+    .proj .arrow{font-size:44px}
+    .proj.featured{min-height:min(64vh,580px)}
+  }
+  @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+    .magnetic{will-change:transform}
   }
