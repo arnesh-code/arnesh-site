@@ -10,7 +10,7 @@
 
   // Stagger index per group (skills, services, experience, languages, facts)
   (function(){
-    [".skill-rows",".svc-grid",".xp",".lang-words",".facts"].forEach(function(sel){
+    [".skill-rows",".svc-grid",".xp",".lang-words",".facts",".proj-grid"].forEach(function(sel){
       document.querySelectorAll(sel).forEach(function(group){
         Array.prototype.forEach.call(group.children, function(el, i){
           el.style.setProperty("--i", i);
@@ -793,5 +793,32 @@
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(LINKEDIN).then(function(){ copyDone(true); }, fallback);
       } else fallback();
+    });
+  })();
+
+  /* ---- magnetic hover (Framer-style): buttons + nav lean toward
+     the cursor. Desktop fine-pointer only, off for reduced motion;
+     phones never run this, so touch scrolling stays smooth. ---- */
+  (function(){
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var els = document.querySelectorAll(".cta, .mini-btn, .lang-btns button, nav a, .brand");
+    Array.prototype.forEach.call(els, function(el){
+      el.classList.add("magnetic");
+      var raf = null;
+      el.addEventListener("pointermove", function(e){
+        var r = el.getBoundingClientRect();
+        var x = (e.clientX - r.left - r.width / 2) / r.width;
+        var y = (e.clientY - r.top - r.height / 2) / r.height;
+        if (raf) cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(function(){
+          el.style.transform = "translate(" + (x * 10).toFixed(1) + "px," +
+            (y * 7).toFixed(1) + "px)";
+        });
+      });
+      el.addEventListener("pointerleave", function(){
+        if (raf) cancelAnimationFrame(raf);
+        el.style.transform = "";
+      });
     });
   })();
