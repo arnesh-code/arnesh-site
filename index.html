@@ -109,13 +109,97 @@
   href="assets/portrait-wide.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap&v=20261227c" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261227c" />
-<script>document.documentElement.classList.add("js");</script>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap&v=20261228" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261228" />
+<script>
+  document.documentElement.classList.add("js");
+  /* Loading screen decision, before first paint: fresh open at the
+     top of the site only. Reduced motion, #section deep links and
+     back/forward restores skip it; anchor clicks inside the page
+     never reload, so it never shows again during a visit. */
+  (function () {
+    try {
+      var nav = performance.getEntriesByType &&
+        performance.getEntriesByType("navigation")[0];
+      var skip = window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        (window.location.hash && window.location.hash.length > 1) ||
+        (nav && nav.type === "back_forward");
+      if (!skip) document.documentElement.classList.add("is-loading");
+    } catch (e) { /* if anything is unsure, show the site directly */ }
+  })();
+</script>
 </head>
 <body>
 <div id="progress" aria-hidden="true"></div>
 <canvas id="glowTrail" aria-hidden="true"></canvas>
+
+<!-- Loading screen: name + 1-100 counter, then the site reveals.
+     Decorative (aria-hidden); hidden unless .is-loading is set. -->
+<div id="loader" aria-hidden="true">
+  <div class="loader-top"><span><b>Portfolio</b> — 2027</span><span>Hatton, Sri Lanka</span></div>
+  <div class="loader-name">
+    <span class="loader-line"><span>Arnesh</span></span>
+    <span class="loader-line"><span>Karunagaran</span></span>
+  </div>
+  <div class="loader-bottom">
+    <span class="loader-status">Loading <b>·</b> QA Engineer</span>
+    <span class="loader-count"><span id="loaderNum">1</span><small>%</small></span>
+  </div>
+  <div class="loader-bar"><i id="loaderBar"></i></div>
+</div>
+<script>
+  /* Counter 1 -> 100 in ~1.05s (fast start, smooth settle), a short
+     hold on 100, then the loader slides up and the hero entrance
+     plays. Self-contained with timer fallbacks so a stalled frame
+     or a later script error can never leave the loader up. */
+  (function () {
+    var root = document.documentElement;
+    if (!root.classList.contains("is-loading")) return;
+    var num = document.getElementById("loaderNum");
+    var bar = document.getElementById("loaderBar");
+    var loader = document.getElementById("loader");
+    var DURATION = 1050, HOLD = 90, done = false, start = null;
+
+    function paint(value) {
+      if (num) num.textContent = value;
+      if (bar) bar.style.transform = "scaleX(" + (value / 100) + ")";
+    }
+    function finish() {
+      if (done) return;
+      done = true;
+      paint(100);
+      setTimeout(function () {
+        root.classList.add("loader-exit");
+        root.classList.remove("is-loading");
+        setTimeout(function () {
+          root.classList.remove("loader-exit");
+          if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
+        }, 650);
+      }, HOLD);
+    }
+    function tick(now) {
+      if (done) return;
+      if (start === null) start = now;
+      var t = Math.min((now - start) / DURATION, 1);
+      var eased = 1 - Math.pow(1 - t, 3);
+      paint(Math.max(1, Math.min(100, Math.round(1 + 99 * eased))));
+      if (t < 1) requestAnimationFrame(tick);
+      else finish();
+    }
+    paint(1);
+    requestAnimationFrame(tick);
+    /* fallbacks: hidden tab (rAF paused) or any stall still reveals */
+    setTimeout(finish, DURATION + 700);
+    window.addEventListener("pageshow", function (e) {
+      if (e.persisted) {
+        done = true;
+        root.classList.remove("is-loading", "loader-exit");
+        if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
+      }
+    });
+  })();
+</script>
+
 
 <header>
   <a class="brand" href="#top" aria-label="Arnesh Karunagaran — back to top of portfolio">arnesh<em>.</em></a>
@@ -123,6 +207,7 @@
     <a href="#about">About</a>
     <a href="#skills">Skills</a>
     <a href="#experience">Experience</a>
+    <a href="#projects">Projects</a>
     <a href="#services">Services</a>
     <a href="#languages">Languages</a>
     <a href="#contact">Contact</a>
@@ -505,10 +590,71 @@
     </div>
   </section>
 
-  <!-- 04 SERVICES -->
-  <section id="services" class="services">
+  <!-- 04 PROJECTS -->
+  <section id="projects" style="padding-top:0">
     <div class="sec-head reveal">
       <span class="sec-num">/ 04</span>
+      <h2 class="sec-title">Projects<span class="sr-only"> — college projects on GitHub, built with AI and tutorial help while learning</span></h2>
+      <p class="sec-kicker">College projects<br>on GitHub</p>
+    </div>
+    <p class="proj-intro reveal">Built while learning — <b>with AI and tutorial help.</b> Now I am learning to understand and explain how each one works. Tap any project to open it on GitHub.</p>
+    <div class="proj-grid reveal">
+      <a class="proj featured" href="https://github.com/arnesh-code/arnesh-site" target="_blank" rel="noopener noreferrer" aria-label="Open Arnesh Site project on GitHub (new tab)">
+        <span class="n">P—01 · This site</span><span class="arrow" aria-hidden="true">↗</span>
+        <h3>Arnesh Site</h3>
+        <p>This portfolio — the site you are looking at now. My name, my photos, my work.</p>
+        <span class="repo">github.com/arnesh-code/arnesh-site</span>
+      </a>
+      <a class="proj" href="https://github.com/arnesh-code/my-money-website" target="_blank" rel="noopener noreferrer" aria-label="Open My Money Website project on GitHub (new tab)">
+        <span class="n">P—02</span><span class="arrow" aria-hidden="true">↗</span>
+        <h3>My Money Website</h3>
+        <p>A website for tracking my money.</p>
+        <span class="repo">github.com/arnesh-code/my-money-website</span>
+      </a>
+      <a class="proj" href="https://github.com/arnesh-code/my-money-app" target="_blank" rel="noopener noreferrer" aria-label="Open My Money App project on GitHub (new tab)">
+        <span class="n">P—03</span><span class="arrow" aria-hidden="true">↗</span>
+        <h3>My Money App</h3>
+        <p>An expense tracker app for daily spending.</p>
+        <span class="repo">github.com/arnesh-code/my-money-app</span>
+      </a>
+      <a class="proj" href="https://github.com/arnesh-code/AI-FAQ-Assistant" target="_blank" rel="noopener noreferrer" aria-label="Open AI FAQ Assistant project on GitHub (new tab)">
+        <span class="n">P—04</span><span class="arrow" aria-hidden="true">↗</span>
+        <h3>AI FAQ Assistant</h3>
+        <p>An assistant that answers frequently asked questions.</p>
+        <span class="repo">github.com/arnesh-code/AI-FAQ-Assistant</span>
+      </a>
+      <a class="proj" href="https://github.com/arnesh-code/RescueReach" target="_blank" rel="noopener noreferrer" aria-label="Open RescueReach project on GitHub (new tab)">
+        <span class="n">P—05</span><span class="arrow" aria-hidden="true">↗</span>
+        <h3>RescueReach</h3>
+        <p>A college project, built while learning.</p>
+        <span class="repo">github.com/arnesh-code/RescueReach</span>
+      </a>
+      <a class="proj" href="https://github.com/arnesh-code/product-inventory-management" target="_blank" rel="noopener noreferrer" aria-label="Open Product Inventory project on GitHub (new tab)">
+        <span class="n">P—06</span><span class="arrow" aria-hidden="true">↗</span>
+        <h3>Product Inventory</h3>
+        <p>Managing products and stock in one place.</p>
+        <span class="repo">github.com/arnesh-code/product-inventory-management</span>
+      </a>
+      <a class="proj" href="https://github.com/arnesh-code/nick-and-judy-website" target="_blank" rel="noopener noreferrer" aria-label="Open Nick and Judy project on GitHub (new tab)">
+        <span class="n">P—07</span><span class="arrow" aria-hidden="true">↗</span>
+        <h3>Nick &amp; Judy</h3>
+        <p>A website made for Nick and Judy.</p>
+        <span class="repo">github.com/arnesh-code/nick-and-judy-website</span>
+      </a>
+      <a class="proj" href="https://github.com/arnesh-code/Gym" target="_blank" rel="noopener noreferrer" aria-label="Open Gym project on GitHub (new tab)">
+        <span class="n">P—08</span><span class="arrow" aria-hidden="true">↗</span>
+        <h3>Gym</h3>
+        <p>A gym project, built for college learning.</p>
+        <span class="repo">github.com/arnesh-code/Gym</span>
+      </a>
+    </div>
+    <p class="proj-more reveal">More on GitHub — <a href="https://github.com/arnesh-code" target="_blank" rel="noopener noreferrer">@arnesh-code ↗</a></p>
+  </section>
+
+  <!-- 05 SERVICES -->
+  <section id="services" class="services">
+    <div class="sec-head reveal">
+      <span class="sec-num">/ 05</span>
       <h2 class="sec-title">Services<span class="sr-only"> — social media posts, Tamil Sinhala English translation and simple landing pages</span></h2>
       <p class="sec-kicker">Simple work,<br>done carefully</p>
     </div>
@@ -547,10 +693,10 @@
     <div class="marquee-track"></div>
   </div>
 
-  <!-- 05 LANGUAGES -->
+  <!-- 06 LANGUAGES -->
   <section id="languages">
     <div class="sec-head reveal">
-      <span class="sec-num">/ 05</span>
+      <span class="sec-num">/ 06</span>
       <h2 class="sec-title">Languages<span class="sr-only"> — Tamil, English and Sinhala</span></h2>
       <p class="sec-kicker">One person,<br>many voices</p>
     </div>
@@ -649,14 +795,14 @@
     <p class="xp-hint" style="margin-top:22px">Tap any image to <b>enlarge</b> it</p>
   </section>
 
-  <!-- 06 CONTACT -->
+  <!-- 07 CONTACT -->
   <section id="contact" class="contact">
     <div class="contact-media" aria-hidden="true">
       <img src="assets/portrait-wide.jpg" decoding="async" width="1536" height="1024" alt="" loading="lazy">
     </div>
     <div class="contact-shade" aria-hidden="true"></div>
     <div class="sec-head reveal">
-      <span class="sec-num">/ 06</span>
+      <span class="sec-num">/ 07</span>
       <h2 class="sec-title" style="font-size:clamp(20px,3vw,32px);letter-spacing:.02em">Contact</h2>
       <p class="sec-kicker">Open to entry-level<br>QA roles — June 2027</p>
     </div>
@@ -741,8 +887,8 @@
 </footer>
 
 <!-- Supabase: official JS library (classic CDN build) -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2?v=20261227c"></script>
-<script src="js/config.js?v=20261227c"></script>
-<script src="js/main.js?v=20261227c"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2?v=20261228"></script>
+<script src="js/config.js?v=20261228"></script>
+<script src="js/main.js?v=20261228"></script>
 </body>
 </html>
